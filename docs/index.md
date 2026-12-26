@@ -1,10 +1,10 @@
 ---
 layout: default
-title: ProBoxerTimmer
+title: Pro Boxer Timer
 lang: ja
 ---
 
-# ProBoxerTimmer
+# Pro Boxer Timer
 
 ボクシングの練習に使えるラウンドタイマーです。
 
