@@ -8,6 +8,8 @@ import { useFonts } from 'expo-font';
 import { useKeepAwake } from 'expo-keep-awake';
 import { clockLayout } from './src/clockLayout';
 import { colors } from './src/colors';
+import { expo } from './app.json';
+import { PracticeNotes } from './src/PracticeNotes';
 import { SettingWheels } from './src/SettingWheels';
 import { defaults, formatTime, type Settings } from './src/timer';
 import { useLastWorkoutSettings } from './src/useLastWorkoutSettings';
@@ -58,23 +60,26 @@ function PrivacyDialog({ screen, onClose, onMonitoring, consent }: {
         <View accessibilityViewIsModal onAccessibilityEscape={closeDialog} style={s.helpDialog}>
           <View style={s.dialogHeader}>
             <Text accessibilityRole="header" maxFontSizeMultiplier={1.6} style={s.dialogTitle}>
-              {monitoring ? '利用状況とクラッシュの共有' : 'プライバシーとサポート'}
+              {monitoring ? 'アプリの改善にご協力ください' : 'プライバシーとサポート'}
             </Text>
             <Pressable accessibilityRole="button" accessibilityLabel="閉じる" onPress={closeDialog} disabled={!canClose}
-              style={({ pressed }) => [s.dialogClose, !canClose && s.disabled, pressed && s.pressed]}>
-              <Text allowFontScaling={false} style={s.dialogCloseIcon}>×</Text>
+              accessibilityState={{ disabled: !canClose }}
+              style={({ pressed }) => [s.dialogClose, !canClose && s.disabled, pressed && s.dialogClosePressed]}>
+              <View style={s.closeCross} pointerEvents="none">
+                <View style={s.closeStroke} />
+                <View style={[s.closeStroke, s.closeVertical]} />
+              </View>
             </Pressable>
           </View>
           <ScrollView style={s.dialogScroll} contentContainerStyle={s.dialogLinks}>
             {monitoring && (
               <>
                 <Text maxFontSizeMultiplier={1.6} style={s.monitoringDetails}>
-                  アプリの改善のため、利用状況とクラッシュ診断を Google Firebase に送信してもよいですか？
-                  許可しなくてもタイマーを使えます。この設定はいつでも変更できます。
+                  タイマーをより使いやすくするために、アプリの利用状況やクラッシュ情報を送信してもよろしいですか？
                 </Text>
                 {choice != null && (
                   <Text maxFontSizeMultiplier={1.6} style={s.monitoringDetails}>
-                    {choice ? '現在の設定は「共有を許可」です。' : '現在の設定は「共有しない」です。'}
+                    現在の共有設定は「{choice ? '同意' : 'しない'}」です。
                   </Text>
                 )}
                 {error && (
@@ -94,11 +99,11 @@ function PrivacyDialog({ screen, onClose, onMonitoring, consent }: {
               <View style={s.monitoringActions}>
                 <Pressable accessibilityRole="button" disabled={!canChoose} onPress={() => selectConsent(false)}
                   style={({ pressed }) => [s.dialogAction, s.monitoringButton, !canChoose && s.disabled, pressed && s.pressed]}>
-                  <Text maxFontSizeMultiplier={1.6} style={s.dialogLink}>共有しない</Text>
+                  <Text maxFontSizeMultiplier={1.6} style={s.dialogLink}>しない</Text>
                 </Pressable>
                 <Pressable accessibilityRole="button" disabled={!canChoose} onPress={() => selectConsent(true)}
                   style={({ pressed }) => [s.dialogAction, s.monitoringButton, !canChoose && s.disabled, pressed && s.pressed]}>
-                  <Text maxFontSizeMultiplier={1.6} style={s.dialogLink}>共有を許可</Text>
+                  <Text maxFontSizeMultiplier={1.6} style={s.dialogLink}>同意</Text>
                 </Pressable>
               </View>
             ) : (
@@ -114,6 +119,7 @@ function PrivacyDialog({ screen, onClose, onMonitoring, consent }: {
                   <Text maxFontSizeMultiplier={1.6} style={s.dialogLink}>利用状況とクラッシュの共有</Text>
                   <Text allowFontScaling={false} style={s.dialogLinkIcon}>›</Text>
                 </Pressable>
+                <Text maxFontSizeMultiplier={1.6} style={[s.detail, s.appVersion]}>アプリバージョン {expo.version}</Text>
               </>
             )}
           </ScrollView>
@@ -128,7 +134,7 @@ function KeepScreenOn() {
   return null;
 }
 
-type TimerIcon = 'pause' | 'play' | 'stop' | 'gear' | 'back' | 'restart' | 'info';
+type TimerIcon = 'pause' | 'play' | 'stop' | 'gear' | 'back' | 'restart' | 'info' | 'note';
 
 function IconButton({ icon, label, onPress, disabled = false }: {
   icon: TimerIcon; label: string; onPress: () => void; disabled?: boolean;
@@ -137,6 +143,13 @@ function IconButton({ icon, label, onPress, disabled = false }: {
     pause: <View style={s.pauseIcon}><View style={s.pauseBar} /><View style={s.pauseBar} /></View>,
     play: <View style={s.playIcon} />,
     stop: <View style={s.stopIcon} />,
+    note: (
+      <View style={s.paper}>
+        <View style={s.line} />
+        <View style={s.line} />
+        <View style={s.pencil} />
+      </View>
+    ),
     gear: <Image source={require('./assets/icons/settings.png')} style={s.iconImage} accessible={false} />,
     back: <Image source={require('./assets/icons/back.png')} style={s.iconImage} accessible={false} />,
     restart: <Image source={require('./assets/icons/reset.png')} style={s.iconImage} accessible={false} />,
@@ -178,6 +191,7 @@ function TimerApp({ onShowPrivacy }: { onShowPrivacy: () => void }) {
   const { session, start, togglePause, rewind, stop, clear } = useWorkout(gong.ring);
   const { settings, setSettings, save, error: storageError } = useLastWorkoutSettings();
   const [draft, setDraft] = useState<Settings | null>(null);
+  const [notesOpen, setNotesOpen] = useState(false);
   const [wheelVersion, setWheelVersion] = useState(0);
   const { width, height } = useWindowDimensions();
   const landscape = width > height;
@@ -243,6 +257,7 @@ function TimerApp({ onShowPrivacy }: { onShowPrivacy: () => void }) {
   }
 
   const handleBack = useEffectEvent(() => {
+    if (notesOpen) return false;
     if (draft) {
       setDraft(null);
       return true;
@@ -342,22 +357,38 @@ function TimerApp({ onShowPrivacy }: { onShowPrivacy: () => void }) {
   const round = session?.frame.round ?? 1;
   const clockSeconds = session?.frame.seconds ?? settings.work;
 
+  const compactHeader = width < 450;
+  const status = (
+    <View style={s.status}>
+      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}
+        style={[s.phase, { color: rest ? colors.rest : colors.amber }]}>
+        {phase}{!terminal && ' ' + round + '/' + settings.rounds}
+      </Text>
+      {paused && <Text style={s.detail}>一時停止</Text>}
+      {soundError}
+      {settingsError}
+    </View>
+  );
+
+  if (notesOpen) {
+    return (
+      <>
+        <StatusBar barStyle="light-content" hidden />
+        {session && !terminal && <KeepScreenOn />}
+        <PracticeNotes onClose={() => setNotesOpen(false)} />
+      </>
+    );
+  }
+
   return (
     <View style={s.timer}>
       <StatusBar barStyle="light-content" hidden />
       {session && !terminal && <KeepScreenOn />}
       <View style={s.top}>
         <IconButton icon="gear" label="設定" onPress={openSettings} />
-        <View style={s.status}>
-          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}
-            style={[s.phase, { color: rest ? colors.rest : colors.amber }]}>
-            {phase}{!terminal && ' ' + round + '/' + settings.rounds}
-          </Text>
-          {paused && <Text style={s.detail}>一時停止</Text>}
-          {soundError}
-          {settingsError}
-        </View>
-        <View style={s.controls}>
+        <IconButton icon="note" label="練習ノート" onPress={() => setNotesOpen(true)} />
+        {compactHeader ? <View style={s.status} /> : status}
+        <View style={[s.controls, compactHeader && s.tightControls]}>
           {!terminal && (
             <>
               <IconButton icon="stop" label="終了" onPress={confirmStop} disabled={ready} />
@@ -372,6 +403,7 @@ function TimerApp({ onShowPrivacy }: { onShowPrivacy: () => void }) {
             }} />
         </View>
       </View>
+      {compactHeader && <View style={s.roundRow}>{status}</View>}
       <Clock seconds={clockSeconds} landscape={landscape} />
     </View>
   );
@@ -415,10 +447,14 @@ const s = StyleSheet.create({
   dialogHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   dialogTitle: { flex: 1, color: colors.white, fontSize: 19, fontWeight: '700' },
   dialogClose: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.background,
-    alignItems: 'center', justifyContent: 'center' },
-  dialogCloseIcon: { color: colors.white, fontSize: 24 },
+    borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  dialogClosePressed: { backgroundColor: colors.border, transform: [{ scale: 0.94 }] },
+  closeCross: { transform: [{ rotate: '45deg' }] },
+  closeStroke: { width: 20, height: 2.5, borderRadius: 2, backgroundColor: colors.white },
+  closeVertical: { position: 'absolute', transform: [{ rotate: '90deg' }] },
   dialogScroll: { flexGrow: 0, flexShrink: 1 },
   dialogLinks: { gap: 10 },
+  appVersion: { textAlign: 'center' },
   dialogAction: { flexDirection: 'row', minHeight: 56, paddingVertical: 12, paddingHorizontal: 14, gap: 12,
     alignItems: 'center', borderRadius: 14, backgroundColor: colors.background },
   dialogLink: { flex: 1, color: colors.white, fontSize: 16, fontWeight: '600' },
@@ -437,6 +473,12 @@ const s = StyleSheet.create({
   loading: { color: colors.muted, fontSize: 16 },
   timer: { flex: 1, paddingVertical: 4 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 12 },
+  tightControls: { gap: 4 },
+  roundRow: { flexDirection: 'row', alignItems: 'center' },
+  paper: { width: 18, height: 21, borderRadius: 3, borderWidth: 2, borderColor: colors.white, padding: 2, gap: 3 },
+  line: { height: 2, backgroundColor: colors.white },
+  pencil: { position: 'absolute', right: -4, bottom: -5, width: 7, height: 19, borderRadius: 3,
+    backgroundColor: colors.amber, borderWidth: 1.5, borderColor: colors.panel, transform: [{ rotate: '40deg' }] },
   status: { flex: 1 },
   phase: { fontSize: 20, fontWeight: '700' },
   detail: { color: colors.muted, fontSize: 13 },
