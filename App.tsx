@@ -9,6 +9,7 @@ import { useKeepAwake } from 'expo-keep-awake';
 import { clockLayout } from './src/clockLayout';
 import { colors } from './src/colors';
 import { expo } from './app.json';
+import type { TrackNote } from './src/noteAnalytics';
 import { PracticeNotes } from './src/PracticeNotes';
 import { SettingWheels } from './src/SettingWheels';
 import { defaults, formatTime, type Settings } from './src/timer';
@@ -185,7 +186,7 @@ function Clock({ seconds, landscape }: { seconds: number; landscape: boolean }) 
   );
 }
 
-function TimerApp({ onShowPrivacy }: { onShowPrivacy: () => void }) {
+function TimerApp({ onShowPrivacy, trackNote }: { onShowPrivacy: () => void; trackNote: TrackNote }) {
   const [mottoFontLoaded] = useFonts(mottoFonts);
   const gong = useGong();
   const { session, start, togglePause, rewind, stop, clear } = useWorkout(gong.ring);
@@ -375,7 +376,7 @@ function TimerApp({ onShowPrivacy }: { onShowPrivacy: () => void }) {
       <>
         <StatusBar barStyle="light-content" hidden />
         {session && !terminal && <KeepScreenOn />}
-        <PracticeNotes onClose={() => setNotesOpen(false)} />
+        <PracticeNotes trackNote={trackNote} onClose={() => setNotesOpen(false)} />
       </>
     );
   }
@@ -386,7 +387,10 @@ function TimerApp({ onShowPrivacy }: { onShowPrivacy: () => void }) {
       {session && !terminal && <KeepScreenOn />}
       <View style={s.top}>
         <IconButton icon="gear" label="設定" onPress={openSettings} />
-        <IconButton icon="note" label="練習ノート" onPress={() => setNotesOpen(true)} />
+        <IconButton icon="note" label="練習ノート" onPress={() => {
+          setNotesOpen(true);
+          trackNote('note_list_open');
+        }} />
         {compactHeader ? <View style={s.status} /> : status}
         <View style={[s.controls, compactHeader && s.tightControls]}>
           {!terminal && (
@@ -421,7 +425,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <SafeAreaView style={s.safe}>
-        <TimerApp onShowPrivacy={() => setPrivacyScreen('links')} />
+        <TimerApp trackNote={consent.trackNote} onShowPrivacy={() => setPrivacyScreen('links')} />
         <PrivacyDialog screen={privacyScreen} consent={consent} onClose={() => setPrivacyScreen(null)}
           onMonitoring={() => setPrivacyScreen('monitoring')} />
       </SafeAreaView>

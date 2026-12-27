@@ -6,7 +6,7 @@ lang: ja
 
 # Pro Boxer Timer サポート
 
-iOS 18.7.11 以上のiPhoneで使えるボクシング用ラウンドタイマーです。
+iOS 18.7.11 以上のiPhoneとAndroid端末で使えるボクシング用ラウンドタイマーです。
 
 ## 基本の使い方
 
@@ -42,6 +42,6 @@ iPhoneを横向きにすると、残り時間を大きく表示します。
 
 [bryant@ymail.ne.jp](mailto:bryant@ymail.ne.jp?subject=Pro%20Boxer%20Timer%20Support)
 
-不具合の場合は、iPhoneの機種、iOSとアプリのバージョン、問題が起きるまでの操作、画面に表示されたメッセージをお知らせください。
+不具合の場合は、端末の機種、OSとアプリのバージョン、問題が起きるまでの操作、画面に表示されたメッセージをお知らせください。
 
 [プライバシーポリシー](privacy-policy.html)

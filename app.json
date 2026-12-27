@@ -6,7 +6,8 @@
     "orientation": "default",
     "userInterfaceStyle": "dark",
     "platforms": [
-      "ios"
+      "ios",
+      "android"
     ],
     "ios": {
       "deploymentTarget": "18.7.11",
@@ -20,6 +21,12 @@
       }
     },
     "android": {
+      "googleServicesFile": "./google-services.json",
+      "blockedPermissions": [
+        "com.google.android.gms.permission.AD_ID",
+        "android.permission.ACCESS_ADSERVICES_AD_ID",
+        "android.permission.ACCESS_ADSERVICES_ATTRIBUTION"
+      ],
       "package": "com.henbryant.proboxertimmer",
       "permissions": [
         "android.permission.MODIFY_AUDIO_SETTINGS"

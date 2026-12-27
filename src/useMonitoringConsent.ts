@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getAnalytics, resetAnalyticsData, setAnalyticsCollectionEnabled } from '@react-native-firebase/analytics';
+import { getAnalytics, logEvent, resetAnalyticsData, setAnalyticsCollectionEnabled } from '@react-native-firebase/analytics';
 import {
   deleteUnsentReports, getCrashlytics, setCrashlyticsCollectionEnabled,
 } from '@react-native-firebase/crashlytics';
+import { noteTracker } from './noteAnalytics';
 
 const consentKey = 'proboxer:firebase-monitoring-consent';
 
@@ -91,5 +92,6 @@ export function useMonitoringConsent() {
     }
   }
 
-  return { choice, saving, error, choose };
+  const trackNote = noteTracker({ choice, saving, error }, event => logEvent(getAnalytics(), event));
+  return { choice, saving, error, choose, trackNote };
 }
