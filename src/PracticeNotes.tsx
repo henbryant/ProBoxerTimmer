@@ -3,6 +3,7 @@ import { type ComponentRef, useEffect, useEffectEvent, useRef, useState } from '
 import {
   Alert, Image, BackHandler, KeyboardAvoidingView, Pressable, ScrollView, type ScrollViewInstance, StyleSheet, Text, TextInput, View,
 } from 'react-native';
+import type { NoteChange, TrackNote } from './noteAnalytics';
 import { colors } from './colors';
 import { dayTitle, newNoteId, noteForDay, parseNotes, removeLastCharacter, uniqueTitle, type Note } from './notes';
 
@@ -60,7 +61,7 @@ function NoteRow({ title, body, onOpen, onDelete }: {
   );
 }
 
-export function PracticeNotes({ onClose }: { onClose: () => void }) {
+export function PracticeNotes({ onClose, trackNote }: { onClose: () => void; trackNote: TrackNote }) {
   const [notes, setNotes] = useState<Record<string, Note> | null>(null);
   const [id, setId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Note | null>(null);
@@ -81,13 +82,14 @@ export function PracticeNotes({ onClose }: { onClose: () => void }) {
 
   useEffect(() => { void load(); }, []);
 
-  async function persist(next: Record<string, Note>) {
+  async function persist(next: Record<string, Note>, event: NoteChange) {
     if (writing.current) return;
     writing.current = true;
     setSaving(true);
     try {
       await AsyncStorage.setItem(storageKey, JSON.stringify(next));
       setNotes(next);
+      trackNote(event);
       setDraft(null);
     } catch {
       Alert.alert('変更を保存できませんでした', 'もう一度お試しください。');
@@ -121,7 +123,7 @@ export function PracticeNotes({ onClose }: { onClose: () => void }) {
     if (!notes) return;
     const next = { ...notes };
     delete next[key];
-    void persist(next);
+    void persist(next, 'note_delete');
   }
 
   function startEditing(note: Note, field: 'title' | 'body') {
@@ -133,7 +135,8 @@ export function PracticeNotes({ onClose }: { onClose: () => void }) {
     if (!notes || !id || !draft) return;
     const entered = draft.title.trim() || dayTitle(id);
     const title = uniqueTitle(notes, id, entered);
-    const commit = () => void persist({ ...notes, [id]: { ...draft, title } });
+    const commit = () => void persist({ ...notes, [id]: { ...draft, title } },
+      notes[id] ? 'note_update' : 'note_create');
     if (title !== entered) {
       Alert.alert('同じタイトルがあります', '「' + title + '」で保存しますか？', [
         { text: '編集を続ける', style: 'cancel' },
@@ -166,6 +169,7 @@ export function PracticeNotes({ onClose }: { onClose: () => void }) {
           ) : (
             <Action label="新規追加" icon="add" onPress={() => {
               const key = newNoteId(notes, new Date());
+              trackNote('note_new');
               setId(key);
               startEditing(noteForDay(notes, key), 'title');
             }} />
@@ -212,7 +216,10 @@ export function PracticeNotes({ onClose }: { onClose: () => void }) {
             )}
             {Object.keys(notes).sort((a, b) => b.localeCompare(a, 'en', { numeric: true })).map(key => (
               <NoteRow key={key} title={notes[key].title.trim() || dayTitle(key)} body={notes[key].body}
-                onOpen={() => setId(key)} onDelete={() => remove(key)} />
+                onOpen={() => {
+                  setId(key);
+                  trackNote('note_open');
+                }} onDelete={() => remove(key)} />
             ))}
           </ScrollView>
         )}

@@ -16,6 +16,9 @@
     },
     "production": {
       "distribution": "store",
+      "android": {
+        "autoIncrement": true
+      },
       "ios": {
         "autoIncrement": true
       }

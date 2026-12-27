@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "885328019861",
+    "project_id": "proboxertimmer",
+    "storage_bucket": "proboxertimmer.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:885328019861:android:90c7f38577e89deb18369c",
+        "android_client_info": {
+          "package_name": "com.henbryant.proboxertimmer"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBKIQJA3wjWO7Lnxr3h3hAu2E9u9NXRN4o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

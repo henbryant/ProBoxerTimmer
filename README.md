@@ -1,6 +1,6 @@
 # Pro Boxer Timer
 
-ボクシングの練習中に、離れた位置からでも残り時間がひと目で分かるラウンドタイマーです。React Native と TypeScript を使った iOS アプリです。対応端末は iOS 18.7.11 以上です。
+ボクシングの練習中に、離れた位置からでも残り時間がひと目で分かるラウンドタイマーです。React Native と TypeScript を使った iOS・Android アプリです。iOS は 18.7.11 以上に対応します。
 
 ## 練習の流れ
 
@@ -27,11 +27,13 @@
 
 ## ローカルで起動
 
-Expo SDK 58 と React Native を使用します。FirebaseのネイティブSDKを使うため、Expo GoではなくiOSネイティブビルドが必要です。Node.js 24 LTS（24.3 以上）と npm、GoogleService-Info.plistを用意し、リポジトリ直下で実行してください。Firebaseの設定とビルド手順は[Firebase設定ガイド](firebase-setup.md)を参照してください。
+Expo SDK 58 と React Native を使用します。FirebaseのネイティブSDKを使うため、iOS・Android ともにネイティブビルドが必要です。Expo Go では動作しません。Node.js 24 LTS（24.3 以上）と npm、iOS 用の `GoogleService-Info.plist` と Android 用の `google-services.json` を用意し、リポジトリ直下で実行してください。Firebaseの設定とビルド手順は[Firebase設定ガイド](firebase-setup.md)を参照してください。
 
 ```sh
 npm ci
 npx expo run:ios
+# Android の場合
+npm run android
 ```
 
 ローカルでiOSビルドする場合は、MacにXcodeをインストールしてください。Firebaseを使う開発ビルドとTestFlight用ビルドはEAS Buildを使用します。手順は[Firebase設定ガイド](firebase-setup.md)を参照してください。
