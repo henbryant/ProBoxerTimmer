@@ -76,7 +76,7 @@ function PrivacyDialog({ screen, onClose, onMonitoring, consent }: {
             {monitoring && (
               <>
                 <Text maxFontSizeMultiplier={1.6} style={s.monitoringDetails}>
-                  タイマーをより使いやすくするために、練習ノートを開いた回数などの利用状況やクラッシュ情報を送信してもよろしいですか？
+                  タイマーをより使いやすくするために、アプリの利用状況やクラッシュ情報を送信してもよろしいですか？
                 </Text>
                 {choice != null && (
                   <Text maxFontSizeMultiplier={1.6} style={s.monitoringDetails}>
